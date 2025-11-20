@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teoría de Inventarios - Ing. Daniel Quispe Gutierrez</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">📊</div>
+                    <div class="logo-text">
+                        <h1>Investigación Operativa II</h1>
+                        <h2>Teoría de Inventarios</h2>
+                    </div>
+                </div>
+                <div class="header-info">
+                    <p class="subtitle">Ingeniero de Sistemas</p>
+                    <p class="name">Daniel Quispe Gutierrez</p>
+                    <p class="institution">Universidad Pública de El Alto</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="card main-card">
+                <div class="model-selector">
+                    <button class="model-btn active" data-model="sin-faltantes">
+                        <span class="btn-icon">📦</span>
+                        <span>Modelo Sin Faltantes</span>
+                    </button>
+                    <button class="model-btn" data-model="con-faltantes">
+                        <span class="btn-icon">⚠️</span>
+                        <span>Modelo Con Faltantes</span>
+                    </button>
+                </div>
+
+                <!-- Formulario Sin Faltantes -->
+                <div id="sin-faltantes-form" class="input-section active">
+                    <div class="section-header">
+                        <h3>Modelo EOQ Sin Faltantes</h3>
+                        <p class="section-description">Complete los datos requeridos para el cálculo</p>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="demanda-sf" class="form-label">
+                                <span class="label-icon">📈</span>
+                                Demanda Anual (D)
+                            </label>
+                            <input type="number" id="demanda-sf" placeholder="Ej: 10000" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="costo-pedido-sf" class="form-label">
+                                <span class="label-icon">💰</span>
+                                Costo de Pedido (K)
+                            </label>
+                            <input type="number" id="costo-pedido-sf" placeholder="Ej: 100" class="form-input">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <span class="label-icon">⚙️</span>
+                                Tipo de Costo de Mantenimiento
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="tipo-h-sf" value="directo" checked> 
+                                    <span class="radio-custom"></span>
+                                    Ingresar h directamente
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="tipo-h-sf" value="calcular"> 
+                                    <span class="radio-custom"></span>
+                                    Calcular h desde tasa
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="h-directo-sf" class="h-option">
+                            <div class="form-group">
+                                <label for="costo-mantenimiento-directo-sf" class="form-label">
+                                    <span class="label-icon">📦</span>
+                                    Costo de Mantenimiento (h)
+                                </label>
+                                <input type="number" id="costo-mantenimiento-directo-sf" placeholder="Ej: 2.4" step="0.01" class="form-input">
+                            </div>
+                        </div>
+
+                        <div id="h-calcular-sf" class="h-option" style="display: none;">
+                            <div class="form-group">
+                                <label for="costo-unitario-sf" class="form-label">
+                                    <span class="label-icon">🏷️</span>
+                                    Costo Unitario (c)
+                                </label>
+                                <input type="number" id="costo-unitario-sf" placeholder="Ej: 12" step="0.01" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="tasa-mantenimiento-sf" class="form-label">
+                                    <span class="label-icon">📊</span>
+                                    Tasa de Mantenimiento Anual (%)
+                                </label>
+                                <input type="number" id="tasa-mantenimiento-sf" placeholder="Ej: 20" step="0.1" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dias-laborales-sf" class="form-label">
+                                <span class="label-icon">📅</span>
+                                Días Laborales por Año
+                            </label>
+                            <input type="number" id="dias-laborales-sf" placeholder="Ej: 250" value="365" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="plazo-entrega-sf" class="form-label">
+                                <span class="label-icon">⏱️</span>
+                                Plazo de Entrega (L) en días
+                            </label>
+                            <input type="number" id="plazo-entrega-sf" placeholder="Ej: 8" class="form-input">
+                        </div>
+                    </div>
+                    <button class="btn-calculate" onclick="calcularSinFaltantes()">
+                        <span class="btn-icon">🧮</span>
+                        Calcular Modelo
+                    </button>
+                </div>
+
+                <!-- Formulario Con Faltantes -->
+                <div id="con-faltantes-form" class="input-section">
+                    <div class="section-header">
+                        <h3>Modelo EOQ Con Faltantes</h3>
+                        <p class="section-description">Complete los datos requeridos para el cálculo</p>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="demanda-cf" class="form-label">
+                                <span class="label-icon">📈</span>
+                                Demanda Anual (D)
+                            </label>
+                            <input type="number" id="demanda-cf" placeholder="Ej: 10000" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="costo-pedido-cf" class="form-label">
+                                <span class="label-icon">💰</span>
+                                Costo de Pedido (K)
+                            </label>
+                            <input type="number" id="costo-pedido-cf" placeholder="Ej: 100" class="form-input">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <span class="label-icon">⚙️</span>
+                                Tipo de Costo de Mantenimiento
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="tipo-h-cf" value="directo" checked> 
+                                    <span class="radio-custom"></span>
+                                    Ingresar h directamente
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="tipo-h-cf" value="calcular"> 
+                                    <span class="radio-custom"></span>
+                                    Calcular h desde tasa
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="h-directo-cf" class="h-option">
+                            <div class="form-group">
+                                <label for="costo-mantenimiento-directo-cf" class="form-label">
+                                    <span class="label-icon">📦</span>
+                                    Costo de Mantenimiento (h)
+                                </label>
+                                <input type="number" id="costo-mantenimiento-directo-cf" placeholder="Ej: 4" step="0.01" class="form-input">
+                            </div>
+                        </div>
+
+                        <div id="h-calcular-cf" class="h-option" style="display: none;">
+                            <div class="form-group">
+                                <label for="costo-unitario-cf" class="form-label">
+                                    <span class="label-icon">🏷️</span>
+                                    Costo Unitario (c)
+                                </label>
+                                <input type="number" id="costo-unitario-cf" placeholder="Ej: 12" step="0.01" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="tasa-mantenimiento-cf" class="form-label">
+                                    <span class="label-icon">📊</span>
+                                    Tasa de Mantenimiento Anual (%)
+                                </label>
+                                <input type="number" id="tasa-mantenimiento-cf" placeholder="Ej: 20" step="0.1" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="costo-faltante-cf" class="form-label">
+                                <span class="label-icon">⚠️</span>
+                                Costo por Faltante (p)
+                            </label>
+                            <input type="number" id="costo-faltante-cf" placeholder="Ej: 12" step="0.01" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="dias-laborales-cf" class="form-label">
+                                <span class="label-icon">📅</span>
+                                Días Laborales por Año
+                            </label>
+                            <input type="number" id="dias-laborales-cf" placeholder="Ej: 250" value="365" class="form-input">
+                        </div>
+                    </div>
+                    <button class="btn-calculate" onclick="calcularConFaltantes()">
+                        <span class="btn-icon">🧮</span>
+                        Calcular Modelo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="results-section" class="results-section">
+                <div class="card results-card">
+                    <div class="section-header">
+                        <h3>📋 Resultados del Cálculo</h3>
+                        <p class="section-description">Análisis completo del modelo de inventario</p>
+                    </div>
+                    <div id="formulas" class="formulas-container"></div>
+                    <div id="results" class="results-grid"></div>
+                    <button class="btn-secondary" onclick="volverACalcular()">
+                        <span class="btn-icon">🔄</span>
+                        Nuevo Cálculo
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <p class="footer-copyright">&copy; 2025 Derechos reservados a Daniel Quispe Gutierrez</p>
+                <p class="footer-contact">Comunicarse a: 
+                    <a href="mailto:quispegutierrezdaniel87@gmail.com" class="footer-link">
+                        quispegutierrezdaniel87@gmail.com
+                    </a>
+                </p>
+            </div>
+            <div class="footer-badge">
+                <span class="badge-icon">🚀</span>
+                <span>Ingeniero de Sistemas</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
